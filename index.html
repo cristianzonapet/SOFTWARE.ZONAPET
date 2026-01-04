@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZONA PET 🐾 Sistema de Gestión Veterinaria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="logo-container">
+            <img src="zonapet_logo.png" alt="ZONA PET Logo" class="auth-logo">
+            <h2>Bienvenido a ZONA PET</h2>
+        </div>
+        
+        <form id="login-form">
+            <input type="text" id="username" placeholder="Usuario o Correo Electrónico" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <button type="submit" class="btn-primary">Iniciar Sesión</button>
+            <p id="login-error" class="error"></p>
+            
+            <button type="button" onclick="showRegisterForm()" class="btn-secondary">Crear Nuevo Usuario</button>
+            <button type="button" onclick="showRecoveryForm()" class="btn-info" style="background-color: #007bff; color: white;">¿Olvidó su contraseña?</button>
+        </form>
+
+        <form id="register-form" class="hidden">
+            <h3>Registro de Nuevo Veterinario</h3>
+            <input type="email" id="reg-email" placeholder="Correo Electrónico (Para recuperación)" required>
+            <input type="text" id="reg-username" placeholder="Nombre de Usuario (único)" required>
+            <input type="password" id="reg-password" placeholder="Contraseña" required>
+            <input type="password" id="reg-confirm-password" placeholder="Confirmar Contraseña" required>
+            <button type="submit" class="btn-primary">Registrar</button>
+            <p id="register-error" class="error"></p>
+            <button type="button" onclick="hideRegisterForm()" class="btn-secondary">← Volver a Iniciar Sesión</button>
+        </form>
+
+        <form id="recovery-form" class="hidden">
+            <h3>Recuperación de Contraseña</h3>
+            <p>Ingresa el correo electrónico asociado a tu cuenta.</p>
+            <input type="email" id="recovery-email" placeholder="Correo Electrónico" required>
+            <button type="submit" class="btn-primary">Recuperar Contraseña</button>
+            <p id="recovery-message" class="error"></p>
+            <button type="button" onclick="hideRecoveryForm()" class="btn-secondary">← Volver a Iniciar Sesión</button>
+        </form>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header>
+            <div class="header-logo">
+                <img src="zonapet_logo.png" alt="ZONA PET Logo" class="header-logo-img">
+            </div>
+            <nav>
+                <button onclick="showSection('listado')">📋 Listado General</button>
+                <button onclick="showSection('consulta')">🩺 Consulta</button>
+                <button onclick="showSection('hospitalizacion')">🏥 Hospitalización</button>
+                <button onclick="showSection('inventario')">💊 Inventario/Servicios</button>
+                <button onclick="showSection('recetas')">📝 Recetas</button>
+                <button onclick="showSection('calendario')">🗓️ Calendario</button>
+                <button onclick="showSection('facturacion')">💰 Facturación</button>
+                <button id="logout-btn" class="btn-danger">Cerrar Sesión</button>
+            </nav>
+        </header>
+
+        <section id="listado" class="app-section active">
+            <h2>📋 Listado General de Pacientes</h2>
+            <div class="controls">
+                <input type="text" id="general-search" placeholder="Buscar paciente por nombre/ID...">
+            </div>
+            <div id="patient-general-list">
+                <ul id="general-patients-ul"></ul>
+            </div>
+        </section>
+
+        <section id="consulta" class="app-section hidden">
+            <h2>Gestión de Consultas y Pacientes</h2>
+            <div class="controls">
+                <button onclick="showNewPatientForm()" class="btn-secondary">➕ Crear Nuevo Paciente</button>
+                <input type="text" id="patient-search" placeholder="Buscar paciente por nombre/ID...">
+            </div>
+            
+            <div id="new-patient-form" class="hidden form-container">
+                <h3>Registro de Paciente</h3>
+                <form id="patient-form">
+                    <label>Nombre del paciente: <input type="text" name="nombre" required></label>
+                    <label>Especie: <input type="text" name="especie"></label>
+                    <label>Raza: <input type="text" name="raza"></label>
+                    <label>Edad: <input type="text" name="edad"></label>
+                    <label>Peso: <input type="number" step="0.01" name="peso"></label>
+                    <label>Color: <input type="text" name="color"></label>
+                    <label>Microchip / ID: <input type="text" name="microchip"></label>
+                    <label>Sexo: 
+                        <label><input type="radio" name="sexo" value="Macho" required> Macho</label>
+                        <label><input type="radio" name="sexo" value="Hembra"> Hembra</label>
+                    </label>
+                    <hr class="full-width">
+                    <label>Nombre del Propietario: <input type="text" name="propietario" required></label>
+                    <label>Documento de Identidad: <input type="text" name="documento"></label>
+                    <label>Teléfono Principal: <input type="tel" name="telefono1" required></label>
+                    <label>Teléfono Adicional: <input type="tel" name="telefono2"></label>
+                    <label>Correo: <input type="email" name="email"></label>
+                    <label>Dirección: <input type="text" name="direccion"></label>
+                    <button type="submit" class="btn-primary full-width">Guardar Paciente</button>
+                </form>
+            </div>
+
+            <div id="patient-list">
+                <h3>Pacientes recientes</h3>
+                <ul id="patients-ul"></ul>
+            </div>
+        </section>
+
+        <section id="historia-clinica-view" class="app-section hidden">
+            <button onclick="showSection('listado')" class="btn-secondary">← Volver al Listado</button>
+            <h2 id="hc-patient-name">Historia Clínica</h2>
+            
+            <div id="hc-content" class="hc-format">
+                <form id="hc-form"></form>
+                <div class="hc-controls">
+                    <button onclick="saveHCData()" class="btn-primary">💾 Guardar Cambios en HC</button>
+                    <button onclick="downloadPDF()" class="btn-info">⬇️ Descargar Historia Clínica (PDF)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="hospitalizacion" class="app-section hidden">
+            <h2>🏥 Gestión de Hospitalización</h2>
+            <div class="controls">
+                <button onclick="showAdmissionForm()" class="btn-primary">Admitir Paciente a Hospitalización</button>
+            </div>
+            
+            <div id="admission-form" class="hidden form-container">
+                <h3>Admisión de Paciente</h3>
+                <label>Buscar Paciente (ID o Nombre): <input type="text" id="hosp-patient-search" placeholder="Escriba para buscar"></label>
+                <div id="hosp-search-results" style="margin-bottom: 15px;"></div>
+                <form id="hosp-admission-form" class="hidden">
+                    <label>Paciente ID: <input type="text" name="patientId" id="hosp-patient-id" readonly></label>
+                    <label>Nombre Paciente: <input type="text" name="patientName" id="hosp-patient-name" readonly></label>
+                    <label>Fecha y Hora de Ingreso: <input type="datetime-local" name="admissionTime" required></label>
+                    <label>Motivo de Hospitalización: <textarea name="reason" required></textarea></label>
+                    <button type="submit" class="btn-primary full-width">Confirmar Ingreso</button>
+                </form>
+            </div>
+
+            <div id="hospitalized-list">
+                <h3>Pacientes Hospitalizados Actualmente</h3>
+                <ul id="hosp-patients-ul"></ul>
+            </div>
+            
+            <div id="hosp-record-view" class="hidden hc-format" style="margin-top: 20px;">
+                <h3 id="hosp-record-title"></h3>
+                <form id="hosp-record-form">
+                    <div class="two-columns">
+                        <label>Temperatura (°C): <input type="number" step="0.1" name="temp" required></label>
+                        <label>Frecuencia Cardíaca (lpm): <input type="number" name="fc" required></label>
+                        <label>Frecuencia Respiratoria (rpm): <input type="number" name="fr" required></label>
+                        <label>Estado Mucosas: <input type="text" name="mucosas" required></label>
+                    </div>
+                    <h4>Medicación Suministrada</h4>
+                    <textarea name="medicationLog" placeholder="Ej: 8:00 AM - Cefalexina 500mg, 10:00 AM - Suero Ringer Lactato 50ml/h."></textarea>
+                    <h4>Notas de Evolución</h4>
+                    <textarea name="notes" placeholder="Evolución clínica, dieta consumida, estado de ánimo."></textarea>
+                    <button type="button" onclick="saveHospRecord()" class="btn-primary full-width">✍️ Agregar Registro Diario</button>
+                </form>
+                <hr>
+                <h4>Historial de Evolución</h4>
+                <div id="hosp-log-history" class="log-history"></div>
+            </div>
+        </section>
+        
+        <section id="inventario" class="app-section hidden">
+            <h2>💊 Gestión de Inventario y Farmacología</h2>
+            <div class="controls">
+                <button onclick="showNewInventoryForm()" class="btn-secondary">➕ Crear Nuevo Ítem</button>
+            </div>
+            <div id="new-inventory-form" class="hidden form-container">
+                <h3>Registro de Ítem de Inventario</h3>
+                <form id="inventory-form">
+                    <div class="full-width">
+                        <label>Tipo de Ítem: 
+                            <select id="item-type" name="type" onchange="toggleInventoryFields()" required>
+                                <option value="medication">Medicamento</option>
+                                <option value="product">Producto</option>
+                                <option value="service">Servicio</option>
+                            </select>
+                        </label>
+                    </div>
+                    
+                    <div id="common-fields">
+                        <label>Nombre (Comercial/Servicio): <input type="text" name="nombre" required></label>
+                        <label>Precio (COP \$): <input type="number" step="100" name="precio" required></label>
+                        <label>Stock (Solo Productos/Medicamentos): <input type="number" name="stock" value="0"></label>
+                    </div>
+
+                    <div id="medication-fields">
+                        <label>Principio Activo: <input type="text" name="activo"></label>
+                        <label>Concentración: <input type="text" name="concentracion"></label>
+                        <label class="full-width">Especificaciones Farmacológicas: <textarea name="especificaciones"></textarea></label>
+                    </div>
+                    
+                    <div id="product-service-fields" class="hidden">
+                        <label class="full-width">Descripción/Detalle: <textarea name="descripcion"></textarea></label>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-width">Guardar Ítem</button>
+                </form>
+            </div>
+            <div id="inventory-list">
+                <h3>Listado de Ítems en Inventario</h3>
+                <ul id="inventory-ul"></ul>
+            </div>
+        </section>
+
+        <section id="recetas" class="app-section hidden">
+            <h2>📝 Generación de Recetas Médicas</h2>
+            <div class="controls">
+                <input type="text" id="recipe-patient-search" placeholder="Buscar paciente por nombre/ID para receta...">
+            </div>
+            <div id="recipe-search-results" style="margin-bottom: 15px;"></div>
+
+            <div id="recipe-generator" class="hidden hc-format">
+                <h3 id="recipe-patient-title">Receta para:</h3>
+                <form id="recipe-form">
+                    <div class="two-columns">
+                        <label>Fecha: <input type="date" name="date" value="" required></label>
+                        <label>Veterinario: <input type="text" name="veterinarian" value="" readonly></label>
+                    </div>
+                    <hr>
+                    <h4>Agregar Medicamento del Inventario</h4>
+                    <div style="display: flex; gap: 10px; align-items: flex-end;">
+                        <label style="flex-grow: 1;">Medicamento: 
+                            <select id="med-select" required></select>
+                        </label>
+                        <label>Cantidad/Dosis: <input type="text" id="med-dosage" placeholder="Ej: 1 tableta"></label>
+                        <label>Frecuencia: <input type="text" id="med-frequency" placeholder="Ej: Cada 12h"></label>
+                        <label>Duración: <input type="text" id="med-duration" placeholder="Ej: 7 días"></label>
+                        <button type="button" onclick="addMedToRecipe()" class="btn-secondary" style="margin-bottom: 0;">+</button>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">Fórmula Farmacológica</h4>
+                    <div id="recipe-med-list" class="log-history">
+                        <p style="color: gray;">No hay medicamentos agregados.</p>
+                    </div>
+                    
+                    <hr>
+                    <h4>Observaciones / Indicaciones Especiales</h4>
+                    <textarea name="observations" rows="3"></textarea>
+                    
+                    <button type="button" onclick="generateRecipePDF()" class="btn-info full-width" style="margin-top: 20px;">⬇️ Generar Receta (PDF)</button>
+                </form>
+            </div>
+        </section>
+        
+        <section id="calendario" class="app-section hidden">
+            <h2>🗓️ Calendario de Consultas y Procedimientos</h2>
+            <div class="controls">
+                <input type="text" id="calendar-patient-search" placeholder="Buscar paciente para cita...">
+                <button onclick="showNewAppointmentForm()" class="btn-primary">Programar Nueva Cita</button>
+            </div>
+            <div id="new-appointment-form" class="hidden form-container">
+                <h3>Programar Cita</h3>
+                <form id="appointment-form">
+                    <label>Paciente ID: <input type="text" id="appointment-patient-id" readonly required></label>
+                    <label>Nombre Paciente: <input type="text" id="appointment-patient-name" readonly required></label>
+                    <label>Motivo de la Cita: <input type="text" name="motivo" required></label>
+                    <label>Fecha y Hora: <input type="datetime-local" name="datetime" required></label>
+                    <label>Veterinario a Cargo: <input type="text" name="veterinario" required></label>
+                    <button type="submit" class="btn-primary">Guardar Cita</button>
+                </form>
+            </div>
+
+            <h3>Próximas Citas</h3>
+            <ul id="appointment-list"></ul>
+        </section>
+
+        <section id="facturacion" class="app-section hidden">
+            <h2>💰 Generación de Facturas</h2>
+            <div class="controls">
+                <input type="text" id="billing-patient-search" placeholder="Buscar paciente/propietario para facturar...">
+            </div>
+            <div id="billing-search-results" style="margin-bottom: 15px;"></div>
+
+            <div id="billing-view" class="hidden hc-format">
+                <h3 id="billing-title">Factura para:</h3>
+                <div class="two-columns">
+                    <label>N° Factura: <input type="text" id="bill-number" readonly value="FACT-0001"></label>
+                    <label>Fecha: <input type="date" id="bill-date" value="" readonly></label>
+                </div>
+                
+                <h4 style="margin-top: 20px;">Detalle de Servicios/Productos</h4>
+                
+                <form id="billing-item-form" style="display: flex; gap: 10px; margin-bottom: 15px; border: 1px dashed #ddd; padding: 10px; border-radius: 8px;">
+                    <div style="flex-grow: 1;">
+                        <label>Descripción:
+                            <input type="text" id="item-description-search" placeholder="Buscar producto/servicio en inventario" required>
+                        </label>
+                        <div id="inventory-search-results" class="log-history" style="max-height: 150px; border: 1px solid #ddd; margin-top: 5px; display: none;"></div>
+                    </div>
+                    <label>Precio (COP \$):
+                        <input type="number" step="100" id="item-price" required>
+                    </label>
+                    <button type="button" onclick="addItemToBill()" class="btn-secondary" style="margin-bottom: 0;">+</button>
+                </form>
+
+                <table id="billing-table" class="billing-table">
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th>Precio (COP \$)</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billing-items-tbody">
+                        </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>**TOTAL A PAGAR**</td>
+                            <td id="billing-total-amount">COP \$ 0</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <button onclick="clearBilling()" class="btn-danger">Limpiar Factura</button>
+                <button onclick="generateBillingPDF()" class="btn-info">⬇️ Generar Factura (PDF)</button>
+            </div>
+        </section>
+        
+        <section id="cirugia" class="app-section hidden">
+            <h2>Cirugía</h2>
+            <p>Aquí se crearían y adjuntarían Informes Quirúrgicos, integrándose a la Historia Clínica.</p>
+        </section>
+        <section id="imagenologia" class="app-section hidden">
+            <h2>Imagenología</h2>
+            <p>Sección para adjuntar informes de Rayos X y Ecografía a la HC.</p>
+        </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
+
+    <script src="script.js"></script>
+</body>
+</html>
